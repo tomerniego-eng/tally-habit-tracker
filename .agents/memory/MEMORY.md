@@ -1,0 +1,18 @@
+- [Inactive period scoring](inactive-period-scoring.md) — a partly paused week, month, or year is neutral; do not prorate it.
+- [Timer and reminder rules](timer-reminder-rules.md) — timer date attribution, period countdown wording and shared notification capacity.
+- [Quit calendar decisions](quit-calendar-decisions.md) — calendar-day savings and individual every-year anniversary celebrations.
+- [Quit tracking direction](quit-tracking-direction.md) — no quotes; factual, polished, habit-specific tracking takes priority over coaching.
+- [Native preview typing](native-preview-typing.md) — preview declarations can differ from React Native Web runtime; keep compatibility adapters out of the mobile app.
+- [Native touch layout](native-touch-layout.md) — size the outer native pressable in flexible headers; a styled inner animation view can hide titles on phones.
+- [Native and web drag](native-web-drag.md) — a lifted card is not a working reorder; test both directions and reopening, and keep web gesture handling separate.
+- [Native SDK boundaries](native-sdk-api-docs.md) — verify installed APIs and Expo Go platform restrictions; notification import failures can resemble missing routes.
+- [Quit check-in schedules](quit-daily-confirmations.md) — per-tracker cadence/time, backdating scheduled days; notes and timers remain independent.
+- [Later-phase direction](later-phase-direction.md) — approved Report/Journal and data-safety refinements; integrate quit notes, protect history and retain tracking-first language.
+- [Measure and journal semantics](measure-and-journal-semantics.md) — observations, multiple date-safe mood check-ins; Mixed is not a numeric mood.
+- [Reporting semantics](reporting-semantics.md) — explain goal-period versus habit-day rates; preserve percent units and full seven-day rolling windows.
+- [Mobile preview freshness](expo-preview-freshness.md) — check served native/web bundles and the user's client before re-editing wording; never clear local tracking data.
+- [Habit quantity corrections](habit-quantity-corrections.md) — subtraction is a one-off correction; only Add may save a new quick-add amount.
+- [Backup restore intent](backup-restore-decisions.md) — conservative merge protects the meaning of existing history; restored backups do not change device locking.
+- [AI prompt consent](ai-prompt-consent.md) — genuine AI suggestions chosen with name/type-only or generic journal context; personal writing stays outside AI context.
+- [Time entry preference](time-entry-preference.md) — the user wants scrollable time selectors, not typed clock-time fields, throughout Tally.
+- [Friends sharing direction](social-sharing-direction.md) — per-friend summary or selected-habit detail; personal streaks, not a fixed seven-day leaderboard.

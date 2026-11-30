@@ -1,0 +1,227 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /social:
+    get:
+      operationId: getSocialState
+      tags: [social]
+      summary: Read your private friends, sharing and encouragement
+      responses:
+        '200':
+          description: Private social state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialState'
+        '401':
+          description: Sign in to Friends
+    post:
+      operationId: socialAction
+      tags: [social]
+      summary: Change only authenticated social data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialAction'
+      responses:
+        '200':
+          description: Updated private social state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialState'
+        '400':
+          description: Invalid action
+        '401':
+          description: Sign in to Friends
+        '403':
+          description: This connection is not available
+        '409':
+          description: Sharing changed; refresh before updating
+  /openai/writing-prompts:
+    post:
+      operationId: generateWritingPrompts
+      tags: [writing]
+      summary: Generate private-context-limited writing suggestions
+      description: Accepts only a habit name and kind, or a generic journal topic. No journal text or saved reasons are accepted or stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WritingPromptRequest"
+      responses:
+        "200":
+          description: A small reusable batch of AI-generated suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WritingPromptBatch"
+        "400":
+          description: Invalid or excess context
+        "429":
+          description: Generation limit reached; writing remains available
+        "502":
+          description: AI generation unavailable
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    SocialSummary:
+      type: object
+      required: [currentDailyStreak, bestDailyStreak, dailyHabitsShared]
+      properties:
+        currentDailyStreak: {type: integer, minimum: 0}
+        bestDailyStreak: {type: integer, minimum: 0}
+        dailyHabitsShared: {type: integer, minimum: 0}
+    SocialHabit:
+      type: object
+      required: [id, name, icon, color, type, period, progress, target, unit, currentStreak, bestStreak]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        icon: {type: string}
+        color: {type: string}
+        type: {type: string, enum: [build, limit]}
+        period: {type: string, enum: [daily, weekly, monthly, yearly]}
+        progress: {type: number}
+        target: {type: number}
+        unit: {type: string}
+        currentStreak: {type: integer}
+        bestStreak: {type: integer}
+    SocialSharing:
+      type: object
+      required: [mode, summary, habits]
+      properties:
+        mode: {type: string, enum: [summary, habits]}
+        summary: {$ref: '#/components/schemas/SocialSummary'}
+        habits:
+          type: array
+          items: {$ref: '#/components/schemas/SocialHabit'}
+    SocialProfile:
+      type: object
+      required: [id, displayName, friendCode]
+      properties:
+        id: {type: string}
+        displayName: {type: string}
+        friendCode: {type: string}
+    SocialFriend:
+      type: object
+      required: [id, connectionId, displayName, status, incoming, myVersion, mySharing, sharing, syncedAt]
+      properties:
+        id: {type: string}
+        connectionId: {type: string}
+        displayName: {type: string}
+        status: {type: string, enum: [pending, accepted]}
+        incoming: {type: boolean}
+        myVersion: {type: integer}
+        mySharing:
+          anyOf:
+            - {$ref: '#/components/schemas/SocialSharing'}
+            - {type: 'null'}
+        sharing:
+          anyOf:
+            - {$ref: '#/components/schemas/SocialSharing'}
+            - {type: 'null'}
+        syncedAt:
+          type: [string, 'null']
+    SocialCheer:
+      type: object
+      required: [id, fromId, displayName, kind, createdAt]
+      properties:
+        id: {type: string}
+        fromId: {type: string}
+        displayName: {type: string}
+        kind: {type: string, enum: [cheer, well-done, keep-going]}
+        createdAt: {type: string}
+    SocialState:
+      type: object
+      required: [profile, friends, cheers, blockedIds]
+      properties:
+        profile: {$ref: '#/components/schemas/SocialProfile'}
+        friends:
+          type: array
+          items: {$ref: '#/components/schemas/SocialFriend'}
+        cheers:
+          type: array
+          items: {$ref: '#/components/schemas/SocialCheer'}
+        blockedIds:
+          type: array
+          items: {type: string}
+    SocialAction:
+      type: object
+      required: [action]
+      additionalProperties: false
+      properties:
+        action: {type: string, enum: [profile, invite, accept, decline, remove, block, unblock, share, cheer, delete-account]}
+        displayName: {type: string}
+        code: {type: string}
+        friendId: {type: string}
+        expectedVersion: {type: integer}
+        connectionId: {type: string}
+        sharing:
+          anyOf:
+            - {$ref: '#/components/schemas/SocialSharing'}
+            - {type: 'null'}
+        cheer: {type: string, enum: [cheer, well-done, keep-going]}
+    WritingPromptRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [habit, journal]
+        habitName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        habitType:
+          type: string
+          enum: [build, limit, measure]
+      required: [kind]
+    WritingPromptBatch:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [ai]
+        prompts:
+          type: array
+          minItems: 6
+          maxItems: 8
+          items:
+            type: string
+            minLength: 15
+            maxLength: 180
+      required: [source, prompts]
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

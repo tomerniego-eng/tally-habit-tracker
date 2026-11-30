@@ -1,0 +1,12 @@
+import React from 'react';
+import * as RW from 'react-native-web';
+const native=RW as any;
+export const Platform=native.Platform;
+export const StyleSheet=native.StyleSheet;
+export const View=RW.View as React.FC<any>;
+export const Switch=RW.Switch;
+export const TextInput=RW.TextInput;
+export const Pressable=RW.Pressable as React.FC<RW.PressableProps & {accessibilityRole?:string;hitSlop?:number}>;
+export type PressableProps=React.ComponentProps<typeof Pressable>;
+export type TextProps=RW.TextProps & {adjustsFontSizeToFit?:boolean;minimumFontScale?:number};
+export const Text:React.FC<TextProps>=({adjustsFontSizeToFit:_fit,minimumFontScale:_scale,...p})=><RW.Text {...p}/>;

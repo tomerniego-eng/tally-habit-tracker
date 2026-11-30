@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Tally"
+description = "A private, on-device iPhone habit tracker built with Expo. Phase 1 supports build and limit habits, flexible goals, local-date logging, streaks and habit management without accounts or a backend."
+version = "1.0.0"
+id = "artifacts/tally"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 18710
+
+[services.development]
+run = "pnpm --filter @workspace/tally run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tally", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/tally", "run", "serve" ]
+
+[services.env]
+PORT = "18710"
+BASE_PATH = "/"
